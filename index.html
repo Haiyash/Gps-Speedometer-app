@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#05070a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Speedometer" />
+  <meta name="description" content="GPS Speedometer – Live Tracker: real-time GPS speed, voice warnings, live route map, trip stats, odometer, compass, and user-confirmed emergency SMS alerts." />
+  <title>GPS Speedometer – Live Tracker</title>
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+
+  <!--INLINE_CSS-->
+</head>
+<body>
+  <noscript><p style="color:#fff;padding:24px;font-family:sans-serif">Please enable JavaScript to use GPS Speedometer.</p></noscript>
+  <div id="app" class="app-shell">
+
+    <!-- 1. SPLASH SCREEN -->
+    <section id="screen-splash" class="screen screen-fullscreen active" aria-label="Splash screen">
+      <div class="splash-inner">
+        <div class="logo-mark-wrap">
+          <svg class="logo-svg pulse-glow" viewBox="0 0 220 220" aria-hidden="true">
+            <defs>
+              <filter id="splashGlow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="5" result="blur" />
+                <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+            </defs>
+            <circle cx="110" cy="110" r="88" fill="rgba(0,240,224,0.06)" />
+            <path d="M 46 154 A 78 78 0 1 1 174 154" fill="none" stroke="rgba(0,240,224,0.22)" stroke-width="10" stroke-linecap="round" />
+            <path d="M 46 154 A 78 78 0 0 1 155 46" fill="none" stroke="#00f0e0" stroke-width="10" stroke-linecap="round" filter="url(#splashGlow)" />
+            <line x1="110" y1="118" x2="156" y2="74" stroke="#ff3b30" stroke-width="7" stroke-linecap="round" filter="url(#splashGlow)" />
+            <line x1="66" y1="154" x2="154" y2="154" stroke="#00f0e0" stroke-width="3" stroke-linecap="round" opacity="0.7" />
+            <circle cx="110" cy="118" r="11" fill="#ffffff" />
+            <circle cx="110" cy="118" r="5" fill="#00f0e0" />
+          </svg>
+        </div>
+        <h1 class="splash-title">GPS SPEEDOMETER</h1>
+        <p class="splash-sub">Live Tracker &amp; Safety Alerts</p>
+        <div class="splash-loader"><span></span></div>
+      </div>
+    </section>
+
+    <!-- 2. WELCOME SCREEN -->
+    <section id="screen-welcome" class="screen screen-fullscreen" aria-label="Welcome screen">
+      <div class="welcome-inner">
+        <div class="welcome-hero">
+          <svg class="welcome-gauge" viewBox="0 0 260 220" aria-hidden="true">
+            <defs>
+              <filter id="welcomeGlow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+            </defs>
+            <path d="M 46 168 A 94 94 0 1 1 214 168" fill="none" stroke="rgba(0,240,224,0.18)" stroke-width="8" stroke-linecap="round" />
+            <path d="M 46 168 A 94 94 0 0 1 198 62" fill="none" stroke="#00f0e0" stroke-width="8" stroke-linecap="round" filter="url(#welcomeGlow)" />
+            <g id="welcome-ticks"></g>
+            <line x1="130" y1="130" x2="196" y2="112" stroke="#ff3b30" stroke-width="6" stroke-linecap="round" filter="url(#welcomeGlow)" />
+            <line x1="78" y1="168" x2="182" y2="168" stroke="#00f0e0" stroke-width="2.5" opacity="0.7" />
+            <circle cx="130" cy="130" r="10" fill="#ffffff" />
+            <circle cx="130" cy="130" r="4.5" fill="#ff3b30" />
+            <text x="130" y="196" text-anchor="middle" fill="#00f0e0" font-size="14" font-weight="700" letter-spacing="3">SPEEDOMETER</text>
+          </svg>
+          <h1 class="welcome-title">Best speedometer for measuring your vehicle speed.</h1>
+          <p class="welcome-desc">Real-time GPS tracking, live route map, smart voice speed warnings, odometer, digital compass, and user-confirmed emergency SMS alerts.</p>
+        </div>
+
+        <div class="welcome-features">
+          <div class="chip-pill">Live GPS Only</div>
+          <div class="chip-pill">KM/H • MPH • KNOTS</div>
+          <div class="chip-pill">Voice &amp; SMS Safety</div>
+        </div>
+
+        <div class="welcome-cta">
+          <button id="btn-get-started" class="btn btn-primary btn-lg btn-block" type="button">Let's Go</button>
+          <p class="legal-note">Requires GPS &amp; HTTPS on mobile browsers. GPS speed may differ slightly from your vehicle's built-in speedometer. Always drive safely.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MAIN SPEEDOMETER DASHBOARD (Home tab) -->
+    <section id="screen-home" class="screen has-nav" aria-label="Speedometer dashboard">
+      <div class="dash-scroll" id="dash-container">
+        <!-- Top Status Bar (matches Reference Image 2) -->
+        <header class="dash-topbar">
+          <div class="pill-badge" id="battery-badge" title="Device battery">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2"/><rect x="5" y="10" width="9" height="4" fill="currentColor" stroke="none"/></svg>
+            <span id="battery-value">--%</span>
+          </div>
+
+          <div class="timer-pill" id="dash-elapsed-pill" title="Elapsed trip duration">00:00:00</div>
+
+          <div class="topbar-actions">
+            <button id="btn-install-dash" class="icon-btn" type="button" title="Install App on Mobile or Laptop" aria-label="Install app">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </button>
+            <button id="btn-hud" class="icon-btn" type="button" title="HUD Mirror Mode" aria-label="Toggle HUD mirror mode">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18"/><path d="M8 7l-4 5 4 5V7z"/><path d="M16 7l4 5-4 5V7z" opacity="0.5"/></svg>
+            </button>
+            <button id="btn-fullscreen" class="icon-btn" type="button" title="Full Screen" aria-label="Toggle fullscreen">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            </button>
+            <button id="btn-quick-reset" class="icon-btn" type="button" title="Reset Trip" aria-label="Reset current trip">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Sub-status strip: GPS Signal, Clock, Unit & Speed Limit -->
+        <div class="dash-subbar">
+          <div class="gps-badge" id="gps-signal-badge">
+            <div class="signal-bars" id="signal-bars">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div class="gps-badge-text">
+              <strong id="gps-status-label">Searching</strong>
+              <small id="gps-accuracy-label">±--m</small>
+            </div>
+          </div>
+
+          <div class="clock-center">
+            <span id="dash-clock">00:00:00</span>
+            <small id="dash-date">-- --- ----</small>
+          </div>
+
+          <div class="pill-group">
+            <button id="btn-cycle-unit" class="mini-pill accent" type="button" title="Switch speed unit">KM/H</button>
+            <button id="btn-limit-pill" class="mini-pill" type="button" data-nav="screen-speed-limit" title="Change speed limit">MAX 60</button>
+          </div>
+        </div>
+
+        <!-- GPS permission / error notice -->
+        <div id="gps-error-banner" class="notice-banner orange hidden" role="status">
+          <span id="gps-error-text">Location permission required for real-time GPS speed.</span>
+          <button id="btn-retry-gps" class="btn-inline" type="button">Enable GPS</button>
+        </div>
+
+        <!-- Red Overspeed Warning Banner -->
+        <div id="overspeed-banner" class="overspeed-banner hidden" role="alert">
+          <div class="overspeed-row">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <span id="overspeed-title">SPEED LIMIT EXCEEDED! SLOW DOWN</span>
+          </div>
+          <div id="overspeed-countdown-row" class="overspeed-sub hidden">
+            <span id="overspeed-countdown-text">Emergency SMS alert in 10s</span>
+            <button id="btn-cancel-emergency-inline" class="btn-cancel-pill" type="button">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Near limit banner -->
+        <div id="nearlimit-banner" class="notice-banner orange hidden">
+          <span id="nearlimit-text">Approaching speed limit</span>
+        </div>
+
+        <!-- ANALOG GAUGE -->
+        <div id="analog-gauge-wrap" class="gauge-wrap">
+          <svg id="speed-gauge-svg" viewBox="0 0 360 320" aria-label="Circular speedometer">
+            <defs>
+              <filter id="arcGlow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="6" result="blur" />
+                <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+              <radialGradient id="innerGlow" cx="50%" cy="54%" r="45%">
+                <stop id="innerGlowStop" offset="0%" stop-color="#00f0e0" stop-opacity="0.16" />
+                <stop offset="100%" stop-color="#00f0e0" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <circle cx="180" cy="176" r="142" fill="url(#innerGlow)" />
+            <!-- Track arc (240 deg from 150 to 390) -->
+            <path id="gauge-track" fill="none" stroke="var(--gauge-track)" stroke-width="20" stroke-linecap="round" />
+            <!-- Glowing halo behind progress -->
+            <path id="gauge-glow" fill="none" stroke="#00f0e0" stroke-width="28" stroke-linecap="round" opacity="0.22" filter="url(#arcGlow)" />
+            <!-- Active progress arc -->
+            <path id="gauge-progress" fill="none" stroke="#00f0e0" stroke-width="20" stroke-linecap="round" />
+            <!-- Speed limit marker notch -->
+            <line id="gauge-limit-notch" stroke="#ff3b30" stroke-width="4.5" stroke-linecap="round" />
+            <!-- Ticks & labels generated by JS -->
+            <g id="gauge-ticks"></g>
+            <!-- Tip glowing indicator dot -->
+            <circle id="gauge-dot-halo" r="13" fill="#00f0e0" opacity="0.38" />
+            <circle id="gauge-dot" r="5.5" fill="#ffffff" />
+            <!-- Animated needle -->
+            <g id="gauge-needle-group">
+              <line x1="180" y1="176" x2="180" y2="72" stroke="#00f0e0" stroke-width="8" stroke-linecap="round" opacity="0.28" id="gauge-needle-glow" />
+              <polygon points="180,68 173,176 187,176" fill="#ffffff" id="gauge-needle" />
+            </g>
+            <!-- Center hub -->
+            <circle cx="180" cy="176" r="22" fill="#00f0e0" opacity="0.22" id="gauge-hub-halo" />
+            <circle cx="180" cy="176" r="15" fill="#ffffff" />
+            <circle cx="180" cy="176" r="8" fill="var(--bg)" />
+          </svg>
+          <div class="gauge-readout">
+            <div id="analog-speed-value" class="gauge-speed">--</div>
+            <div class="gauge-unit-line"><span id="analog-unit">km/h</span> • CURRENT SPEED</div>
+          </div>
+        </div>
+
+        <!-- DIGITAL READOUT -->
+        <div id="digital-gauge-wrap" class="digital-wrap hidden">
+          <div id="digital-speed-value" class="digital-speed">--</div>
+          <div id="digital-unit" class="digital-unit">KM/H</div>
+          <div id="digital-state" class="digital-sub">WAITING FOR GPS FIX</div>
+        </div>
+
+        <!-- Mode Switcher (Analog / Digital / HUD) -->
+        <div class="mode-switch" role="tablist" aria-label="Display mode">
+          <button id="mode-analog" class="mode-btn active" type="button">Analog</button>
+          <button id="mode-digital" class="mode-btn" type="button">Digital</button>
+          <button id="mode-hud-chip" class="mode-btn" type="button">HUD</button>
+        </div>
+
+        <!-- Primary 3 Stat Cards (Max Speed, Distance, Avg Speed) -->
+        <div class="stat-grid-3">
+          <div class="stat-card">
+            <span class="stat-label">Max Speed</span>
+            <div class="stat-val-row"><strong id="dash-max-speed">0</strong><small class="unit-short">km/h</small></div>
+          </div>
+          <div class="stat-card clickable" data-nav="screen-odometer" title="Open GPS Odometer">
+            <span class="stat-label">Distance</span>
+            <div class="stat-val-row"><strong id="dash-distance">0.00</strong><small id="dash-dist-unit">km</small></div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Avg Speed</span>
+            <div class="stat-val-row"><strong id="dash-avg-speed">0</strong><small class="unit-short">km/h</small></div>
+          </div>
+        </div>
+
+        <!-- Secondary Telemetry Strip (Altitude, Compass, Alert Hits) -->
+        <div class="stat-grid-3 secondary-stats">
+          <div class="stat-card compact">
+            <span class="stat-label">Altitude</span>
+            <div class="stat-val-row"><strong id="dash-altitude">--</strong><small>m</small></div>
+          </div>
+          <div class="stat-card compact clickable" data-nav="screen-compass" title="Open Digital Compass">
+            <span class="stat-label">Direction</span>
+            <div class="stat-val-row"><strong id="dash-direction">--</strong><small id="dash-heading-deg">--°</small></div>
+          </div>
+          <div class="stat-card compact clickable" data-nav="screen-alerts" title="View Speed Warnings">
+            <span class="stat-label">Warnings</span>
+            <div class="stat-val-row"><strong id="dash-warning-count">0</strong><small>hits</small></div>
+          </div>
+        </div>
+
+        <!-- Coordinates & Status Line -->
+        <div class="coord-strip">
+          <span id="dash-coords" class="mono">Lat --, Lng --</span>
+          <span id="dash-warning-state" class="state-pill normal">NORMAL</span>
+        </div>
+
+        <!-- Trip Action Buttons -->
+        <div id="trip-controls-idle" class="trip-controls">
+          <button id="btn-start-trip" class="btn btn-primary btn-lg btn-block" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+            Start Trip
+          </button>
+        </div>
+        <div id="trip-controls-active" class="trip-controls two-col hidden">
+          <button id="btn-pause-trip" class="btn btn-orange btn-lg" type="button">Pause</button>
+          <button id="btn-stop-trip" class="btn btn-red btn-lg" type="button">Stop &amp; Save</button>
+        </div>
+        <div id="trip-controls-paused" class="trip-controls two-col hidden">
+          <button id="btn-resume-trip" class="btn btn-primary btn-lg" type="button">Resume</button>
+          <button id="btn-stop-trip-paused" class="btn btn-red btn-lg" type="button">Stop &amp; Save</button>
+        </div>
+
+        <p class="footer-disclaimer">Real GPS speed only — no simulated values. Keep your eyes on the road.</p>
+      </div>
+    </section>
+
+    <!-- 4. LIVE GPS MAP (Map tab - matches Reference Image 3) -->
+    <section id="screen-map" class="screen has-nav map-screen" aria-label="Live GPS Map">
+      <div id="leaflet-map" class="map-canvas"></div>
+      <div id="google-map" class="map-canvas hidden"></div>
+
+      <div class="map-top-overlay">
+        <div class="map-live-pill">
+          <span id="map-live-dot" class="live-dot"></span>
+          <span id="map-live-text">Acquiring GPS...</span>
+        </div>
+        <div class="map-top-buttons">
+          <button id="btn-map-center" class="fab-mini active" type="button" title="Auto-follow my location" aria-label="Center map">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>
+          </button>
+          <button class="fab-mini" type="button" data-nav="screen-compass" title="Open Compass" aria-label="Open compass">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="map-bottom-overlay">
+        <div class="map-address-card">
+          <div class="map-addr-info">
+            <strong id="map-address">Waiting for GPS location...</strong>
+            <small id="map-coords" class="mono">--, -- • 0 route pts</small>
+          </div>
+          <div class="header-right">
+            <button id="btn-share-live-location" class="btn btn-outline btn-sm" type="button" title="Share live location">Share</button>
+            <button id="btn-open-gmaps" class="btn btn-primary btn-sm" type="button">Maps</button>
+          </div>
+        </div>
+        <div class="map-tiles-3">
+          <div class="map-tile">
+            <div class="map-tile-val"><span id="map-status-dot" class="live-dot small"></span><span id="map-status-text">Offline</span></div>
+            <small>Status</small>
+          </div>
+          <div class="map-tile">
+            <div class="map-tile-val" id="map-speed-text">0 km/h</div>
+            <small>Speed</small>
+          </div>
+          <div class="map-tile">
+            <div class="map-tile-val" id="map-dir-text">--</div>
+            <small>Direction</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. TRIPS & STATISTICS (Trips tab - matches Reference Image 4) -->
+    <section id="screen-trips" class="screen has-nav" aria-label="Trip history and statistics">
+      <div class="page-scroll">
+        <h1 class="page-title">Statistics</h1>
+        <p class="page-sub" id="trips-subtitle">0 saved journeys</p>
+
+        <div class="stat-grid-2">
+          <div class="big-stat-card">
+            <div class="icon-circle blue">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19L9 5m6 0l4 14M12 7v2m0 4v2m0 4v1"/></svg>
+            </div>
+            <strong id="stats-total-distance">0.0 km</strong>
+            <span>Total Distance</span>
+          </div>
+          <div class="big-stat-card">
+            <div class="icon-circle green">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            <strong id="stats-total-time">0m</strong>
+            <span>Total Time</span>
+          </div>
+          <div class="big-stat-card">
+            <div class="icon-circle red">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+            </div>
+            <strong id="stats-top-speed">0 km/h</strong>
+            <span>Top Speed</span>
+          </div>
+          <div class="big-stat-card">
+            <div class="icon-circle orange">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 14l-2-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+            </div>
+            <strong id="stats-avg-speed">0 km/h</strong>
+            <span>Avg Speed</span>
+          </div>
+        </div>
+
+        <!-- Speed Distribution Chart (Image 4) -->
+        <div class="card">
+          <h2 class="card-title">Speed Distribution</h2>
+          <div id="speed-dist-chart" class="dist-chart">
+            <div class="dist-col"><div class="dist-bar red" id="bar-0" style="height:4%"></div></div>
+            <div class="dist-col"><div class="dist-bar orange" id="bar-1" style="height:4%"></div></div>
+            <div class="dist-col"><div class="dist-bar green" id="bar-2" style="height:4%"></div></div>
+            <div class="dist-col"><div class="dist-bar blue" id="bar-3" style="height:4%"></div></div>
+          </div>
+          <div class="dist-legend">
+            <div><span class="leg-dot red"></span><div><small>0-79 km/h</small><strong id="leg-0">0s</strong></div></div>
+            <div><span class="leg-dot orange"></span><div><small>80-140 km/h</small><strong id="leg-1">0s</strong></div></div>
+            <div><span class="leg-dot green"></span><div><small>141-200 km/h</small><strong id="leg-2">0s</strong></div></div>
+            <div><span class="leg-dot blue"></span><div><small>201+ km/h</small><strong id="leg-3">0s</strong></div></div>
+          </div>
+        </div>
+
+        <!-- Quick Tools Row -->
+        <div class="two-col">
+          <button class="tool-card" type="button" data-nav="screen-odometer">
+            <span class="icon-circle cyan">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4m5-4v4m5-4v4"/></svg>
+            </span>
+            <div><strong>GPS Odometer</strong><small id="trips-odo-preview">0.00 km</small></div>
+          </button>
+          <button class="tool-card" type="button" data-nav="screen-compass">
+            <span class="icon-circle cyan">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            </span>
+            <div><strong>Compass</strong><small id="trips-compass-preview">--°</small></div>
+          </button>
+        </div>
+
+        <h2 class="section-heading">Saved Trip History</h2>
+        <div id="trip-history-list" class="stack-list"></div>
+      </div>
+    </section>
+
+    <!-- 6. TRIP DETAILS -->
+    <section id="screen-trip-detail" class="screen" aria-label="Trip details">
+      <div class="page-scroll">
+        <div class="sub-header">
+          <button class="icon-btn back-btn" type="button" data-back="screen-trips" aria-label="Back">←</button>
+          <h1>Trip Details</h1>
+          <div class="header-right">
+            <button id="btn-share-trip" class="btn-inline" type="button">Share</button>
+            <button id="btn-delete-trip" class="btn-inline danger" type="button">Delete</button>
+          </div>
+        </div>
+        <div id="trip-detail-content"></div>
+      </div>
+    </section>
+
+    <!-- 7. ALERTS HUB (Alerts tab - matches Reference Image 5) -->
+    <section id="screen-alerts" class="screen has-nav" aria-label="Speed and emergency alerts">
+      <div class="page-scroll">
+        <h1 class="page-title">Alerts &amp; Safety</h1>
+        <p class="page-sub">Manage speed limits, voice warnings, and emergency SMS alerts.</p>
+
+        <div id="alerts-status-card" class="card status-card normal">
+          <div>
+            <strong id="alerts-state-title">Normal Speed</strong>
+            <p id="alerts-state-sub" class="muted">Limit: 60 KM/H • SMS: Disabled</p>
+          </div>
+          <button id="btn-test-alert-hub" class="btn btn-outline btn-sm" type="button">Test Audio</button>
+        </div>
+
+        <button class="menu-card orange-border" type="button" data-nav="screen-speed-limit">
+          <div class="icon-circle orange">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+          </div>
+          <div class="menu-card-body">
+            <strong>Speed Limit Settings</strong>
+            <small id="hub-limit-sub">60 KM/H • Sound On • Voice On</small>
+          </div>
+          <span class="chev">›</span>
+        </button>
+
+        <button class="menu-card cyan-border" type="button" data-nav="screen-contacts">
+          <div class="icon-circle cyan">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6m3-3h-6"/></svg>
+          </div>
+          <div class="menu-card-body">
+            <strong>Emergency Contacts</strong>
+            <small id="hub-contacts-sub">No contact added yet</small>
+          </div>
+          <span class="chev">›</span>
+        </button>
+
+        <button class="menu-card red-border" type="button" data-nav="screen-sms-settings">
+          <div class="icon-circle red">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div class="menu-card-body">
+            <strong>Emergency SOS SMS Alert</strong>
+            <small id="hub-sms-sub">Disabled • User-confirmed SMS composer</small>
+          </div>
+          <span class="chev">›</span>
+        </button>
+
+        <div class="section-row">
+          <h2 class="section-heading">Warning History</h2>
+          <button id="btn-clear-warnings" class="btn-inline danger" type="button">Clear</button>
+        </div>
+        <div id="warning-history-list" class="stack-list"></div>
+      </div>
+    </section>
+
+    <!-- 8. SPEED LIMIT SETTINGS -->
+    <section id="screen-speed-limit" class="screen" aria-label="Speed limit settings">
+      <div class="page-scroll">
+        <div class="sub-header">
+          <button class="icon-btn back-btn" type="button" data-back="screen-alerts" aria-label="Back">←</button>
+          <h1>Speed Limit Settings</h1>
+        </div>
+
+        <div class="card">
+          <span class="muted">Maximum Speed Limit</span>
+          <div class="big-limit-readout"><span id="limit-slider-val">60</span> <small>KM/H</small></div>
+          <input type="range" id="limit-slider" min="20" max="220" step="1" value="60" class="range-slider" />
+          <div class="custom-input-row">
+            <label for="limit-number-input">Custom limit (KM/H)</label>
+            <input type="number" id="limit-number-input" min="10" max="300" value="60" class="input-sm" />
+          </div>
+          <div class="preset-chips" id="limit-presets">
+            <button type="button" class="chip" data-limit="30">30</button>
+            <button type="button" class="chip" data-limit="40">40</button>
+            <button type="button" class="chip" data-limit="50">50</button>
+            <button type="button" class="chip active" data-limit="60">60</button>
+            <button type="button" class="chip" data-limit="80">80</button>
+            <button type="button" class="chip" data-limit="100">100</button>
+            <button type="button" class="chip" data-limit="120">120</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="switch-row">
+            <div><strong>Alert Sound Beep</strong><small>Web Audio API alarm tone when speeding</small></div>
+            <label class="switch"><input type="checkbox" id="toggle-sound" checked /><span></span></label>
+          </div>
+          <div class="switch-row">
+            <div><strong>Voice Warning (Text-to-Speech)</strong><small>Spoken alert via Web Speech API</small></div>
+            <label class="switch"><input type="checkbox" id="toggle-voice" checked /><span></span></label>
+          </div>
+          <div class="custom-input-row">
+            <label for="warning-delay-select">Warning trigger delay</label>
+            <select id="warning-delay-select" class="input-sm">
+              <option value="0">Instant (0s)</option>
+              <option value="3">3 seconds</option>
+              <option value="5">5 seconds</option>
+              <option value="10" selected>10 seconds</option>
+              <option value="15">15 seconds</option>
+              <option value="30">30 seconds</option>
+            </select>
+          </div>
+          <button id="btn-test-voice-limit" class="btn btn-primary btn-block" type="button">Test Sound &amp; Voice Warning</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. EMERGENCY CONTACT MANAGEMENT -->
+    <section id="screen-contacts" class="screen" aria-label="Emergency contacts">
+      <div class="page-scroll">
+        <div class="sub-header">
+          <button class="icon-btn back-btn" type="button" data-back="screen-alerts" aria-label="Back">←</button>
+          <h1>Emergency Contacts</h1>
+        </div>
+
+        <div class="two-col">
+          <button id="btn-add-contact" class="btn btn-primary" type="button">+ Add Contact</button>
+          <button id="btn-pick-contact" class="btn btn-outline" type="button">Phone Contacts</button>
+        </div>
+        <p id="contacts-picker-note" class="muted small-note">Multiple contacts supported. Set one primary contact for emergency alerts.</p>
+        <div id="contacts-list" class="stack-list"></div>
+      </div>
+    </section>
+
+    <!-- 10. SMS ALERT SETTINGS (Matches Reference Image 5) -->
+    <section id="screen-sms-settings" class="screen" aria-label="Emergency SMS alert settings">
+      <div class="page-scroll">
+        <div class="sub-header">
+          <button class="icon-btn back-btn" type="button" data-back="screen-alerts" aria-label="Back">←</button>
+          <h1>Emergency SOS Text Alert</h1>
+        </div>
+
+        <div class="card red-outline">
+          <div class="switch-row">
+            <div><strong>Enable Emergency SMS Alerts</strong><small>Triggers when speed stays above your limit past the countdown.</small></div>
+            <label class="switch"><input type="checkbox" id="toggle-sms" /><span></span></label>
+          </div>
+          <div class="switch-row">
+            <div><strong>Notify Primary + All Emergency Contacts</strong><small>Includes every saved emergency contact along with your primary contact.</small></div>
+            <label class="switch"><input type="checkbox" id="toggle-sms-all" checked /><span></span></label>
+          </div>
+          <div class="switch-row">
+            <div><strong>Auto-open SMS App After Countdown</strong><small>Opens your phone's messaging app prefilled automatically (tap Send to deliver).</small></div>
+            <label class="switch"><input type="checkbox" id="toggle-sms-auto-open" checked /><span></span></label>
+          </div>
+          <div class="status-inline">Status: <strong id="sms-status-badge">Disabled</strong></div>
+          <p class="muted small-note">Browser security blocks websites from sending SMS silently in the background. You will still tap Send inside your SMS app unless using a server SMS API or native Android APK with SEND_SMS permission.</p>
+        </div>
+
+        <div class="card">
+          <div class="section-row">
+            <h2 class="card-title">Primary Recipient</h2>
+            <button class="btn-inline" type="button" data-nav="screen-contacts">Manage</button>
+          </div>
+          <select id="sms-recipient-select" class="input-full"></select>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Length of Alarm Countdown</h2>
+          <p class="muted small-note">Wait time above the speed limit before preparing the SMS alert so you can cancel false alerts.</p>
+          <div class="preset-chips" id="sms-delay-chips">
+            <button type="button" class="chip" data-delay="5">5s</button>
+            <button type="button" class="chip active" data-delay="10">10s</button>
+            <button type="button" class="chip" data-delay="15">15s</button>
+            <button type="button" class="chip" data-delay="20">20s</button>
+            <button type="button" class="chip" data-delay="30">30s</button>
+            <button type="button" class="chip" data-delay="60">60s</button>
+          </div>
+          <div class="custom-input-row" style="margin-top:12px;">
+            <label for="sms-cooldown-select">Cooldown (prevent duplicates)</label>
+            <select id="sms-cooldown-select" class="input-sm">
+              <option value="60">1 min</option>
+              <option value="180" selected>3 min</option>
+              <option value="300">5 min</option>
+              <option value="600">10 min</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">SMS Message Preview</h2>
+          <pre id="sms-preview-box" class="sms-preview"></pre>
+          <button id="btn-test-sms" class="btn btn-primary btn-block" type="button">Send Test SMS (Opens Messaging App)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. GPS ODOMETER -->
+    <section id="screen-odometer" class="screen" aria-label="GPS odometer">
+      <div class="page-scroll">
+        <div class="sub-header">
+          <button class="icon-btn back-btn" type="button" data-back="screen-trips" aria-label="Back">←</button>
+          <h1>GPS Odometer</h1>
+        </div>
+        <div class="card odometer-hero">
+          <span class="muted">TOTAL DISTANCE (KILOMETRES)</span>
+          <div id="odo-km" class="odo-digits">00000.00</div>
+          <span class="muted" style="margin-top:14px;">TOTAL DISTANCE (MILES)</span>
+          <div id="odo-mi" class="odo-digits-sm">00000.00 mi</div>
+        </div>
+        <div class="stat-grid-2">
+          <div class="stat-card"><span class="stat-label">Active Trip</span><strong id="odo-active-trip">0.00 km</strong></div>
+          <div class="stat-card"><span class="stat-label">Jumps Filtered</span><strong id="odo-filtered">0 pts</strong></div>
+        </div>
+        <p class="muted small-note center">Only verified GPS positions within your accuracy filter increment the odometer.</p>
+        <button id="btn-reset-odo" class="btn btn-outline-danger btn-block" type="button">Reset Odometer</button>
+        <h2 class="section-heading">Odometer History</h2>
+        <div id="odo-history-list" class="stack-list"></div>
+      </div>
+    </section>
+
+    <!-- 12. DIGITAL COMPASS -->
+    <section id="screen-compass" class="screen" aria-label="Digital compass">
+      <div class="page-scroll center-col">
+        <div class="sub-header full">
+          <button class="icon-btn back-btn" type="button" data-back="screen-home" aria-label="Back">←</button>
+          <h1>Digital Compass</h1>
+        </div>
+        <div class="compass-readout">
+          <div id="compass-heading-text" class="compass-deg">--°</div>
+          <div id="compass-cardinal-text" class="compass-cardinal">--</div>
+        </div>
+        <div class="compass-wrap">
+          <svg id="compass-svg" viewBox="0 0 300 300" aria-label="Digital compass dial">
+            <circle cx="150" cy="150" r="136" fill="var(--card)" stroke="var(--border)" stroke-width="3" />
+            <circle cx="150" cy="150" r="120" fill="none" stroke="rgba(0,240,224,0.16)" stroke-width="10" />
+            <polygon points="150,8 140,28 160,28" fill="#ff3b30" />
+            <g id="compass-rose">
+              <g id="compass-ticks"></g>
+              <text x="150" y="64" text-anchor="middle" fill="#ff3b30" font-size="22" font-weight="800">N</text>
+              <text x="238" y="158" text-anchor="middle" fill="var(--text)" font-size="20" font-weight="700">E</text>
+              <text x="150" y="250" text-anchor="middle" fill="var(--text)" font-size="20" font-weight="700">S</text>
+              <text x="62" y="158" text-anchor="middle" fill="var(--text)" font-size="20" font-weight="700">W</text>
+              <polygon points="150,86 140,150 160,150" fill="#ff3b30" />
+              <polygon points="150,214 140,150 160,150" fill="var(--text-dim)" opacity="0.6" />
+            </g>
+            <circle cx="150" cy="150" r="9" fill="#fff" />
+            <circle cx="150" cy="150" r="4" fill="var(--bg)" />
+          </svg>
+        </div>
+        <button id="btn-enable-compass" class="btn btn-primary hidden" type="button">Enable Orientation Sensor</button>
+        <p id="compass-sensor-note" class="muted small-note center">Waiting for device orientation sensor or GPS movement heading.</p>
+      </div>
+    </section>
+
+    <!-- 13. GENERAL SETTINGS (Settings tab) -->
+    <section id="screen-settings" class="screen has-nav" aria-label="Settings">
+      <div class="page-scroll">
+        <h1 class="page-title">Settings</h1>
+
+        <div class="card">
+          <h2 class="card-title">Speed Units</h2>
+          <div class="preset-chips" id="unit-chips">
+            <button type="button" class="chip active" data-unit="KMH">KM/H</button>
+            <button type="button" class="chip" data-unit="MPH">MPH</button>
+            <button type="button" class="chip" data-unit="KNOTS">KNOTS</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Display &amp; Tracking</h2>
+          <div class="switch-row">
+            <div><strong>Dark Automotive Theme</strong><small>Switch between dark cockpit and light theme</small></div>
+            <label class="switch"><input type="checkbox" id="toggle-theme" checked /><span></span></label>
+          </div>
+          <div class="switch-row">
+            <div><strong>Keep Screen Awake</strong><small>Uses Screen Wake Lock API while supported</small></div>
+            <label class="switch"><input type="checkbox" id="toggle-wakelock" checked /><span></span></label>
+          </div>
+          <div class="switch-row">
+            <div><strong>Voice Alerts</strong><small>Spoken speed limit warnings</small></div>
+            <label class="switch"><input type="checkbox" id="toggle-voice-settings" checked /><span></span></label>
+          </div>
+          <div class="switch-row">
+            <div><strong>Sound Alerts</strong><small>Web Audio alarm tone</small></div>
+            <label class="switch"><input type="checkbox" id="toggle-sound-settings" checked /><span></span></label>
+          </div>
+          <div class="custom-input-row">
+            <label for="accuracy-filter-range">GPS Accuracy Filter (±<span id="accuracy-filter-val">35</span>m)</label>
+            <input type="range" id="accuracy-filter-range" min="15" max="100" step="5" value="35" class="range-slider" />
+          </div>
+        </div>
+
+        <div class="card cyan-border" style="border-color:rgba(0,240,224,0.45);">
+          <h2 class="card-title" style="color:var(--accent);">Install App (Mobile / Laptop)</h2>
+          <p class="muted small-note">Install GPS Speedometer on your Android phone, iPhone, or Windows/Mac laptop for full-screen quick launch and offline access.</p>
+          <button id="btn-install-settings" class="btn btn-primary btn-block" type="button">Install App</button>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Google Maps Integration (Optional)</h2>
+          <p class="muted small-note">By default, live maps use dark Leaflet/OpenStreetMap with zero API key needed. Paste a Google Maps JavaScript API key below to switch to native Google Maps.</p>
+          <input type="text" id="gmaps-key-input" placeholder="Optional Google Maps API key" class="input-full" />
+          <button id="btn-save-gmaps-key" class="btn btn-outline btn-sm" type="button">Save Map Key</button>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Quick Shortcuts</h2>
+          <button class="row-link" type="button" data-nav="screen-speed-limit"><span>Speed Limit &amp; Warning Delay</span><span>›</span></button>
+          <button class="row-link" type="button" data-nav="screen-contacts"><span>Emergency Contacts</span><span>›</span></button>
+          <button class="row-link" type="button" data-nav="screen-sms-settings"><span>Emergency SMS Notifications</span><span>›</span></button>
+          <button class="row-link" type="button" data-nav="screen-about"><span>About App, Creator &amp; Safety</span><span>›</span></button>
+        </div>
+
+        <div class="two-col">
+          <button id="btn-reset-settings" class="btn btn-outline-danger" type="button">Reset Settings</button>
+          <button id="btn-clear-all-trips" class="btn btn-outline-danger" type="button">Clear Trips</button>
+        </div>
+
+        <p class="muted small-note center" style="margin-top:12px;">Note: Web browsers require HTTPS for live phone GPS and cannot reliably run GPS tracking in the background when the screen is off or tab is suspended.</p>
+      </div>
+    </section>
+
+    <!-- 14. ABOUT APP -->
+    <section id="screen-about" class="screen" aria-label="About app">
+      <div class="page-scroll center-col">
+        <div class="sub-header full">
+          <button id="btn-about-back" class="icon-btn back-btn" type="button" data-back="screen-settings" aria-label="Back">←</button>
+          <h1>About App</h1>
+        </div>
+        <img src="./icon-192.png" alt="GPS Speedometer icon" class="about-icon" />
+        <h2 style="margin:6px 0 2px;">GPS Speedometer – Live Tracker</h2>
+        <p class="muted">Version 1.0.0 • HTML5 / CSS3 / JS PWA</p>
+        <button id="btn-install-pwa" class="btn btn-primary" type="button" style="margin:12px 0;">Install App on Mobile / Laptop</button>
+
+        <div class="card cyan-border" style="text-align:left; width:100%; margin-top:12px; border-color:rgba(0,240,224,0.45);">
+          <h3 class="card-title" style="color:var(--accent);">About Me</h3>
+          <p class="small-note" style="font-size:13.5px; color:var(--text);">This app was made by <strong>Haiyash Praksh Gohel</strong>.</p>
+          <p class="muted small-note">Designed to give drivers, cyclists, and riders an accurate, easy-to-read live speedometer with smart safety alerts and live location sharing right from their phone.</p>
+        </div>
+
+        <div class="card" style="text-align:left; width:100%; margin-top:10px;">
+          <h3 class="card-title">What Is the Use of This App?</h3>
+          <ul class="about-list">
+            <li><strong>Real-Time Speed Tracking:</strong> Measures live speed in KM/H, MPH, or KNOTS using your phone's GPS in any direction.</li>
+            <li><strong>Speed Limit Warnings:</strong> Alerts you with a red screen warning, alarm beep, and spoken voice message when you go over your set limit.</li>
+            <li><strong>Emergency Contact &amp; Live Location Alerts:</strong> Prepares an emergency SMS with your speed, street address, coordinates, and Google Maps link for your Primary and saved Emergency Contacts.</li>
+            <li><strong>Trip History &amp; Odometer:</strong> Records distance, duration, average speed, maximum speed, speed distribution, and total lifetime distance.</li>
+            <li><strong>Live Map, Compass &amp; HUD Mode:</strong> Tracks your travelled route on a dark map, shows heading direction, and mirrors the display for windshield reflection.</li>
+          </ul>
+        </div>
+
+        <div class="card" style="text-align:left; width:100%; margin-top:10px; border-color:rgba(0,230,118,0.4);">
+          <h3 class="card-title" style="color:var(--green);">Why Is It Important?</h3>
+          <ul class="about-list">
+            <li><strong>Prevents Overspeeding Accidents:</strong> Instant visual, sound, and voice warnings help drivers slow down in time and stay within legal speed limits.</li>
+            <li><strong>Protects Family &amp; Loved Ones:</strong> Sharing live location and speed alerts with primary and emergency contacts adds an extra layer of safety on highways and long trips.</li>
+            <li><strong>Reliable Backup Speedometer:</strong> Helpful for bicycles, scooters, older vehicles, or whenever a vehicle's built-in speedometer is inaccurate or unreadable.</li>
+            <li><strong>Better Driving Awareness:</strong> Trip statistics and speed distribution help you understand and improve your driving habits over time.</li>
+          </ul>
+        </div>
+
+        <div class="card" style="text-align:left; width:100%; margin-top:10px;">
+          <h3 class="card-title">Accuracy, Privacy &amp; Safety</h3>
+          <ul class="about-list">
+            <li>Uses <strong>real GPS readings</strong> from <code>navigator.geolocation.watchPosition</code> — never generates fake speeds.</li>
+            <li>GPS speed can differ slightly from a vehicle's built-in speedometer.</li>
+            <li>All trips, contacts, odometer data, and settings are stored locally in your browser's Local Storage.</li>
+            <li>Emergency SMS alerts open your device's messaging app prefilled and always require your confirmation before sending.</li>
+            <li>Browsers require <strong>HTTPS</strong> (or <code>localhost</code>) for GPS and cannot guarantee background GPS tracking when locked.</li>
+          </ul>
+        </div>
+        <button id="btn-about-lets-go" class="btn btn-primary btn-lg btn-block hidden" type="button" style="margin-top:14px;">Let's Go</button>
+      </div>
+    </section>
+
+    <!-- BOTTOM NAVIGATION (5 Tabs) -->
+    <nav id="bottom-nav" class="bottom-nav hidden" aria-label="Main navigation">
+      <button type="button" class="nav-item active" data-tab="screen-home">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span>Home</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="screen-map">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+        <span>Map</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="screen-trips">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Trips</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="screen-alerts">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>Alerts</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="screen-settings">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+
+    <!-- CONTACT EDITOR MODAL -->
+    <div id="modal-contact" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-contact-title">
+      <div class="modal-card">
+        <h2 id="modal-contact-title">Add Emergency Contact</h2>
+        <input type="hidden" id="contact-edit-id" />
+        <label class="field-label">Full Name</label>
+        <input type="text" id="contact-name" placeholder="e.g. Mom / Alex" class="input-full" />
+        <div class="two-col-asymmetric">
+          <div>
+            <label class="field-label">Code</label>
+            <input type="text" id="contact-code" value="+91" class="input-full" />
+          </div>
+          <div>
+            <label class="field-label">Mobile Number</label>
+            <input type="tel" id="contact-phone" placeholder="9876543210" class="input-full" />
+          </div>
+        </div>
+        <label class="check-row"><input type="checkbox" id="contact-primary" /> Set as primary emergency contact</label>
+        <div class="modal-actions">
+          <button id="btn-contact-cancel" class="btn btn-outline" type="button">Cancel</button>
+          <button id="btn-contact-save" class="btn btn-primary" type="button">Save Contact</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMERGENCY SMS CONFIRMATION MODAL (NEVER SILENT) -->
+    <div id="modal-emergency" class="modal-backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="modal-emergency-title">
+      <div class="modal-card emergency-card">
+        <h2 id="modal-emergency-title" class="danger-text">Emergency Speed Alert</h2>
+        <p id="emergency-recipient-label" class="small-note">Recipients: --</p>
+        <div id="emergency-contact-buttons" class="stack-list"></div>
+        <pre id="emergency-message-body" class="sms-preview"></pre>
+        <p class="muted small-note">Browsers cannot send SMS silently. Confirm below to open your messaging app prefilled with live location, or share via WhatsApp/other apps.</p>
+        <button id="btn-emergency-share-live" class="btn btn-outline btn-sm btn-block" type="button">Share Live Location via Other Apps</button>
+        <div class="modal-actions">
+          <button id="btn-emergency-cancel" class="btn btn-outline" type="button">Cancel Alert</button>
+          <button id="btn-emergency-send" class="btn btn-red" type="button">Send to All</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- INSTALL APP GUIDE MODAL (MOBILE & LAPTOP) -->
+    <div id="modal-install" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-install-title">
+      <div class="modal-card">
+        <h2 id="modal-install-title" style="color:var(--accent);">Install GPS Speedometer</h2>
+        <p id="install-status-note" class="small-note muted">Install this app to your Home Screen or Desktop for full-screen mode and offline access.</p>
+        <button id="btn-install-native-modal" class="btn btn-primary btn-block hidden" type="button">Install Now</button>
+        <div class="card" style="padding:12px; gap:6px; box-shadow:none;">
+          <strong style="font-size:13px;">Android Phone (Chrome)</strong>
+          <small class="muted">Tap menu <strong>⋮</strong> (top right) → <strong>Install app</strong> or <strong>Add to Home screen</strong>.</small>
+        </div>
+        <div class="card" style="padding:12px; gap:6px; box-shadow:none;">
+          <strong style="font-size:13px;">iPhone / iPad (Safari)</strong>
+          <small class="muted">Tap <strong>Share</strong> button (bottom bar) → <strong>Add to Home Screen</strong>.</small>
+        </div>
+        <div class="card" style="padding:12px; gap:6px; box-shadow:none;">
+          <strong style="font-size:13px;">Laptop / Desktop (Chrome / Edge)</strong>
+          <small class="muted">Click the <strong>Install icon</strong> in the right side of the address bar → <strong>Install</strong>.</small>
+        </div>
+        <p id="install-https-note" class="small-note danger-text hidden">Note: Direct app install requires opening this site over HTTPS (or http://localhost), not as a local file:// document.</p>
+        <button id="btn-install-close" class="btn btn-outline btn-block" type="button">Close</button>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <!--INLINE_JS-->
+</body>
+</html>
